@@ -1,0 +1,280 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using static System.Math;
+
+
+
+class Program
+{
+    static void PlayGame()
+    {
+        Console.WriteLine("Отгадай ответ");
+        double a, b;
+        a = GetDoubleInput("Введите число а:");
+        b = GetDoubleInput("Введите число b:");
+
+        double result = CalculateFunction(a, b);
+        int attempts = 3;
+        bool guessed = false;
+        Console.WriteLine("Результат округлен до 2 знаков после запятой");
+        while (attempts > 0)
+        {
+            Console.Write($"Введите ваш ответ (осталось попыток: {attempts}): ");
+            double userAnswer = GetDoubleInput("");
+            double roundedUserAnswer = Math.Round(userAnswer, 2);
+
+            if (result == roundedUserAnswer)
+            {
+                Console.WriteLine("Ответ верный!");
+                guessed = true;
+                attempts = 0;
+            }
+            else
+            { Console.WriteLine("Ответ неверный!");
+                attempts--;
+            }
+        }
+        if (!guessed)
+        {
+            Console.WriteLine($"Вы проиграли! Правильный ответ: {result}");
+        }
+    }
+    static double CalculateFunction(double a, double b)
+    {
+        double result;
+        result = Math.Round(Math.Pow(Math.Sin((Math.Log(b, 5)) / Math.Sqrt(Math.Cos(2 * a))), 2), 2);
+        return result;
+    }
+    static void InfoAboutAuthor()
+    {
+        Console.WriteLine("Информация об авторе");
+        Console.WriteLine("ФИО: Климова Мария Владимировна");
+        Console.WriteLine("Группа: 6102 - 090301D");
+    }
+    static bool Exit()
+    {
+        Console.WriteLine("Вы уверены, что хотите выйти? д - выйти, н - остаться");
+        char confirmKey = Console.ReadKey().KeyChar;
+        Console.WriteLine();
+        while (confirmKey != 'д' && confirmKey != 'н')
+        {
+            Console.WriteLine("Ошибка! Введите 'д' для выхода или 'н' для отмены");
+            confirmKey = Console.ReadKey().KeyChar;
+            Console.WriteLine();
+            confirmKey = char.ToLower(confirmKey);
+        }
+        if (confirmKey == 'д')
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    static int GetValidatedInput(string prompt, int minRange, int maxRange)
+    {
+        Console.WriteLine(prompt);
+        int key;
+        while (!int.TryParse(Console.ReadLine(), out key) || (key < minRange) || (key > maxRange))
+        {
+            Console.WriteLine("Введите цифру еще раз");
+        }
+        return key;
+    }
+    static int GetIntegerInput(string prompt) // для длины массива
+    {
+        Console.WriteLine(prompt);
+        int key;
+        while (!int.TryParse(Console.ReadLine(), out key))
+        {
+            Console.WriteLine("Введите цифру еще раз");
+        }
+        return key;
+    }
+    static double GetDoubleInput(string prompt)
+    {
+        Console.WriteLine(prompt);
+        double key;
+        while (!double.TryParse(Console.ReadLine(), out key))
+        {
+            Console.WriteLine("Введите корректное число!");
+        }
+        return key;
+    }
+    static int LenArray()
+    {
+        int len = GetIntegerInput("Введите длину массива:");
+        return len;
+    }
+    static int[] CreateArray(int len)
+    {
+        int[] arr = new int[len];
+        Random random = new Random();
+        for (int i = 0; i< len; i++)
+        {
+            arr[i] = random.Next(-100, 100);
+        }
+        return arr;
+
+    }
+    static int[] CopyArray(int[]arr) // копия нужна для того что бы не извемнить начальный массив, т е arr[i] copy=arr нельзя оно изменится
+    {
+        int[] copyArr = new int[arr.Length];
+        Random random = new Random();
+        for (int i = 0; i < arr.Length; i++)
+        {
+            copyArr[i] = arr[i];
+        }
+        return copyArr;
+
+    }
+    static void PrintArray(int[] arr)
+    {
+        if (arr.Length > 10)
+        {
+            Console.WriteLine("Массив не может быть выведен на экран, так как его длина больше 10");
+            return;
+        }
+        Console.Write("[");
+        for (int i = 0; i < arr.Length; i++)
+        { 
+            Console.Write(arr[i]);
+            if (i < arr.Length - 1)
+            {
+                Console.Write(", ");
+            }  
+        }
+        Console.WriteLine("]");
+    }
+    static int[] InsertionSort(int[] arr)
+    {
+        int[] sortedArray = CopyArray(arr);
+
+        for (int i = 1; i < arr.Length; i++)
+        {
+            int key = arr[i];
+            int j = i - 1;
+
+            while (j >= 0 && sortedArray[j] > key)
+            {
+                sortedArray[j + 1] = sortedArray[j];
+                j--;
+            }
+            sortedArray[j + 1] = key;
+        }
+        return sortedArray;
+    }
+    static int[] DwarfSort(int[]arr)
+    {
+        int[] sortedArray = CopyArray(arr);
+        int i = 0;
+        int lenArr = arr.Length;
+
+        while (i < lenArr)
+        {
+            if (i == 0)
+            {
+                i++;
+            }
+            if (sortedArray[i] >= sortedArray[i - 1])
+            {
+                i++;
+            }
+            else
+            {
+                (sortedArray[i], sortedArray[i - 1]) = (sortedArray[i - 1], sortedArray[i]);
+                i--;
+            }
+        }
+        return sortedArray;
+    }
+    static void SortArrays()
+    {
+        int lenght = LenArray();
+
+        int[] arrOriginal = CreateArray(lenght);
+
+        int[] copyArrOne = CopyArray(arrOriginal);
+        int[] copyArrTwo = CopyArray(arrOriginal);
+
+        if (lenght < 10)
+        {
+            Console.WriteLine($"Массив до сортировки:");
+        }
+         PrintArray(arrOriginal);
+
+        Stopwatch dwarfStopwatch = new Stopwatch(); //объект класса стопвотч
+        dwarfStopwatch.Start(); //начинает считать милисек
+        int[] dwarfSorted = DwarfSort(copyArrOne);
+        dwarfStopwatch.Stop();
+
+        Console.Write($"Отсортированный массив:");
+        PrintArray(dwarfSorted);
+        Console.WriteLine($"Время выполнения способом \"Гномья сортировка\": {dwarfStopwatch.Elapsed.TotalMilliseconds:F4} мс");
+
+
+
+        Stopwatch insertionStopwatch = new Stopwatch();
+        insertionStopwatch.Start();
+        int[] insertionSorted = InsertionSort(copyArrTwo);
+        insertionStopwatch.Stop();
+
+        Console.WriteLine($"Время выполнения способом \"Сортировка вствками\": {insertionStopwatch.Elapsed.TotalMilliseconds:F4} мс");
+
+        double timeSortDwarf = dwarfStopwatch.Elapsed.TotalMilliseconds;
+        double timeSortInsertion = insertionStopwatch.Elapsed.TotalMilliseconds;
+
+        if (timeSortDwarf < timeSortInsertion)
+        {
+            Console.WriteLine($"Гномья сортировка быстрее на {timeSortInsertion - timeSortDwarf} мс");
+        }
+        else if (timeSortInsertion < timeSortDwarf)
+        {
+            Console.WriteLine($"Сортировка вставками быстрее на {timeSortDwarf - timeSortInsertion} мс");
+        }
+        else
+        {
+            Console.WriteLine("Время сортировки двумя способами одинаково");
+        }
+
+        Console.WriteLine("\nНажмите любую клавишу для продолжения...");
+        Console.ReadKey();
+        Console.Clear();
+    }
+    static void Main(string[] args)
+    {
+        bool programRunning = true;
+        while (programRunning)
+        {
+            Console.WriteLine("1 - отгадай ответ, 2 - об авторе, 3 - сортировки массива,4 - выход");
+            int key = GetValidatedInput("Введите цифру для выбора действия", 1, 4);
+            switch (key)
+            {
+                case 1:
+                    PlayGame();
+                    break;
+                case 2:
+                    InfoAboutAuthor();
+                    break;
+                case 3:
+                    Console.Clear();
+                    SortArrays();
+                    break;
+                case 4:
+                    bool shouldExit = Exit();
+                    if (shouldExit = false)
+                    { }
+                    else
+                    {
+                        programRunning = shouldExit;
+                    }
+                    break;
+            }
+        }
+    }
+}
